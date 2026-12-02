@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验二语法分析代码可视化展示12.2</title>
+  <link rel="stylesheet" href="css/totuma.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ==================== 左侧算法导航栏（仿图码风格） ==================== -->
+    <aside class="left-menu" id="left-menu">
+      <div class="brand-card">
+        <div class="brand-row">
+          <div class="brand-icon">λ</div>
+          <div class="brand-text">
+            <div class="brand-title">实验二</div>
+            <div class="brand-pill">
+              <span class="pill-a">语法分析</span><span class="pill-b">动画版 12.2</span>
+            </div>
+          </div>
+        </div>
+        <div class="quick-btns">
+          <button class="qbtn white" id="btn-demo-ll" title="载入模板测试数据 1 & 2">LL(1) 演示</button>
+          <button class="qbtn tonal" id="btn-demo-lr" title="载入模板测试数据 3 & 4">LR 演示</button>
+        </div>
+      </div>
+
+      <nav class="nav-scroll" id="nav-tree">
+        <div class="nav-group">
+          <div class="nav-group-title">LL(1) 预测分析 <span>›</span></div>
+          <button class="nav-item active" data-mod="ll-parse">表驱动预测分析 &amp; 语法树</button>
+          <button class="nav-item" data-mod="ll-first">FIRST 集不动点迭代</button>
+          <button class="nav-item" data-mod="ll-follow">FOLLOW 集不动点迭代</button>
+          <button class="nav-item" data-mod="ll-select">SELECT 集与 LL(1) 判定</button>
+          <button class="nav-item" data-mod="ll-table">预测分析表 M[A,a] 构造</button>
+          <button class="nav-item" data-mod="ll-grammar">文法解析与左递归消除</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">LR 语法分析 (选作) <span>›</span></div>
+          <button class="nav-item" data-mod="lr-parse">LR 总控分析 &amp; 语法树</button>
+          <button class="nav-item" data-mod="lr-dfa">LR(0) 项目集规范族与 DFA</button>
+          <button class="nav-item" data-mod="lr-table">ACTION / GOTO 分析表</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">课程设计说明 <span>›</span></div>
+          <button class="nav-item" data-mod="design">系统架构与小组分工</button>
+        </div>
+      </nav>
+
+      <!-- 侧边栏折叠悬浮按钮 -->
+      <button class="collapse-btn" id="btn-collapse" title="折叠 / 展开左侧菜单">|<</button>
+    </aside>
+
+    <!-- ==================== 右侧主工作区（可拖拽分栏） ==================== -->
+    <div class="workspace" id="workspace">
+      <!-- 中栏：蓝图可视化舞台 + 底部操作栏 -->
+      <section class="pane-canvas" id="pane-canvas">
+        <header class="canvas-header">
+          <div class="title-wrap">
+            <h2 id="mod-title">LL(1) 表驱动预测分析 &amp; 语法树</h2>
+            <span class="verdict-pill ok" id="verdict-pill">✔ LL(1) 文法</span>
+          </div>
+          <div class="header-tools">
+            <span class="doc-badge">实验二语法分析代码可视化展示12.2</span>
+            <button class="tool-pill" id="btn-theme" title="切换亮色 / 暗色模式">◐ 暗色</button>
+          </div>
+        </header>
+
+        <!-- 蓝图画布核心区 -->
+        <div class="blueprint-box" id="blueprint-box">
+          <div class="bp-stage" id="bp-stage"></div>
+
+          <!-- 右上角：主要变量（虚线框） -->
+          <div class="canvas-overlay watch-box" id="watch-box">
+            <div class="watch-title">主要变量</div>
+            <div class="watch-body" id="watch-body">暂无变量</div>
+          </div>
+
+          <!-- 底部中央：当前微步解说字幕（虚线框） -->
+          <div class="canvas-overlay caption-box" id="caption-box">
+            初始化布局
+          </div>
+
+          <!-- 底部停靠播放与视图控制条 -->
+          <div class="canvas-overlay media-bar">
+            <div class="progress-pill" id="progress-pill" title="点击进度条可跳转步骤">
+              <div class="progress-fill" id="progress-fill"></div>
+              <span class="progress-text" id="progress-text">1/1</span>
+            </div>
+            <button class="mbtn play" id="btn-play" title="播放 / 暂停 (空格)">▶ 播放</button>
+            <button class="mbtn" id="btn-prev" title="上一步 (←)">‹</button>
+            <button class="mbtn" id="btn-next" title="下一步 (→)">›</button>
+            <select class="msel" id="sel-speed" title="播放速度">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+            </select>
+            <div class="msep"></div>
+            <button class="mbtn" id="btn-zoom-in" title="放大画布">＋</button>
+            <button class="mbtn" id="btn-zoom-out" title="缩小画布">－</button>
+            <button class="mbtn" id="btn-reset-view" title="复位视图">⌖</button>
+            <button class="mbtn" id="btn-fullscreen" title="全屏演示">⛶</button>
+          </div>
+        </div>
+
+        <!-- 底部操作区（仿图码：参数行 + 模式切换标签行） -->
+        <div class="bottom-ops">
+          <div class="op-panel" id="op-panel"></div>
+          <div class="op-tabs" id="op-tabs">
+            <button class="op-tab active" data-op="run">快速运行</button>
+            <button class="op-tab" data-op="grammar">自定义输入</button>
+            <button class="op-tab" data-op="table">分析表对照</button>
+            <button class="op-tab" data-op="steps">步骤总表</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 垂直虚线可拖拽分隔条 -->
+      <div class="splitter" id="splitter" title="左右拖动调整画布与代码区比例"></div>
+
+      <!-- 右栏：C++ / Python 代码同步执行区 -->
+      <aside class="pane-code" id="pane-code">
+        <div class="code-tabs" id="code-tabs">
+          <button class="lang-btn active" data-lang="cpp"><span class="l-ico cpp">C++</span> C/C++</button>
+          <button class="lang-btn" data-lang="py"><span class="l-ico py">Py</span> Python</button>
+        </div>
+        <div class="code-viewer" id="code-viewer">
+          <div class="code-inner" id="code-inner"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/code_snippets.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
