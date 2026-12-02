@@ -1,5 +1,5 @@
 // 核心算法自测：node test/test_core.js
-const C = require('../js/core.js');
+const C = require('../实验二语法分析代码可视化展示12.2/js/core.js');
 const assert = require('assert');
 
 let g = C.parseGrammar("E->TE’\nE’->+TE’|ε\nT->FT’\nT’->*FT’|ε\n\nF->(E)|i");
